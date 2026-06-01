@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English Grammar Quiz</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== RESET ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #003ea3 0%, #8fd3f4 50%, #0bc1f3 100%);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    /* ===== CONTAINER ===== */
+    .quiz-container {
+      width: 100%;
+      max-width: 620px;
+      background: rgba(255,255,255,0.28);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 28px;
+      border: 2px solid rgba(255,255,255,0.65);
+      padding: 30px 26px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.13);
+      position: relative;
+      overflow: hidden;
+    }
+    .quiz-container::before {
+      content:''; position:absolute;
+      width:220px; height:220px;
+      background:rgba(255,255,255,0.15);
+      border-radius:50%; top:-70px; right:-70px; pointer-events:none;
+    }
+    .quiz-container::after {
+      content:''; position:absolute;
+      width:150px; height:150px;
+      background:rgba(255,255,255,0.12);
+      border-radius:50%; bottom:-50px; left:-50px; pointer-events:none;
+    }
+
+    /* ===== SCREENS ===== */
+    .screen { display:none; }
+    .screen.active { display:block; }
+
+    /* ===== OWL ANIMATION ===== */
+    @keyframes bob {
+      0%,100%{ transform:translateY(0) rotate(0deg); }
+      25%    { transform:translateY(-8px) rotate(-3deg); }
+      75%    { transform:translateY(-4px) rotate(3deg); }
+    }
+
+    /* ==================== START SCREEN ==================== */
+    .start-wrap { text-align:center; padding:8px 0; }
+    .owl-big { font-size:80px; display:block; margin-bottom:8px; animation:bob 2.5s ease-in-out infinite; }
+    .start-title { font-family:'Fredoka One',cursive; font-size:30px; color:#1a3a2e; margin-bottom:6px; }
+    .start-sub { font-size:14px; color:#3a6b57; font-weight:700; margin-bottom:22px; }
+
+    .materi-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(140px,1fr));
+      gap:10px;
+      margin-bottom:28px;
+    }
+    .materi-card {
+      background:rgba(255,255,255,0.65);
+      border:1.5px solid rgba(255,255,255,0.9);
+      border-radius:16px;
+      padding:12px 10px;
+      text-align:center;
+    }
+    .materi-card .mc-icon { font-size:24px; display:block; margin-bottom:4px; }
+    .materi-card .mc-name { font-size:12px; font-weight:800; color:#2d5244; }
+    .materi-card .mc-count { font-size:11px; color:#4a7a6a; font-weight:600; margin-top:2px; }
+
+    .start-btn {
+      display:inline-block;
+      background:linear-gradient(135deg,#ffd166,#f59e0b);
+      border:none; border-radius:18px;
+      padding:16px 52px;
+      font-family:'Fredoka One',cursive; font-size:22px;
+      color:#5a3a00; cursor:pointer;
+      box-shadow:0 6px 20px rgba(245,158,11,0.4);
+      transition:transform .2s,box-shadow .2s;
+    }
+    .start-btn:hover { transform:translateY(-4px); box-shadow:0 10px 28px rgba(245,158,11,0.5); }
+
+    /* ==================== QUIZ HEADER ==================== */
+    .quiz-header {
+      display:flex; align-items:center; gap:12px; margin-bottom:20px;
+    }
+    .owl-sm { font-size:36px; animation:bob 2.5s ease-in-out infinite; flex-shrink:0; }
+    .qh-text h2 { font-family:'Fredoka One',cursive; font-size:19px; color:#1a3a2e; }
+    .qh-text p  { font-size:12px; color:#4a7a6a; font-weight:600; }
+    .score-badge {
+      margin-left:auto;
+      background:rgba(255,255,255,0.7);
+      border:1.5px solid rgba(255,255,255,0.95);
+      border-radius:99px; padding:5px 14px;
+      font-size:14px; font-weight:800; color:#1a6e4a; flex-shrink:0;
+    }
+
+    /* ===== MATERI BANNER ===== */
+    .materi-banner {
+      display:flex; align-items:center; gap:10px;
+      background:rgba(255,255,255,0.55);
+      border-radius:14px; border:1.5px solid rgba(255,255,255,0.9);
+      padding:10px 16px; margin-bottom:16px;
+    }
+    .mb-icon { font-size:26px; }
+    .mb-info .mb-name { font-family:'Fredoka One',cursive; font-size:16px; color:#1a3a2e; }
+    .mb-info .mb-desc { font-size:11px; color:#4a7a6a; font-weight:600; }
+    .mb-progress { margin-left:auto; display:flex; gap:6px; }
+    .mb-dot {
+      width:10px; height:10px; border-radius:50%;
+      background:rgba(255,255,255,0.5);
+      border:1.5px solid rgba(100,180,140,0.4);
+      transition:all .3s;
+    }
+    .mb-dot.done  { background:#22c55e; border-color:#16a34a; }
+    .mb-dot.active{ background:#ffd166; border-color:#f59e0b; }
+
+    /* ===== OVERALL PROGRESS ===== */
+    .overall-progress { margin-bottom:16px; }
+    .op-info {
+      display:flex; justify-content:space-between;
+      font-size:12px; font-weight:700; color:#2d5244; margin-bottom:6px;
+    }
+    .op-bar { height:10px; background:rgba(255,255,255,0.4); border-radius:99px; overflow:hidden; }
+    .op-fill {
+      height:100%;
+      background:linear-gradient(90deg,#34d399,#059669);
+      border-radius:99px;
+      transition:width .5s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ===== QUESTION CARD ===== */
+    .question-card {
+      background:rgba(255,255,255,0.78);
+      border-radius:20px; border:2px solid rgba(255,255,255,0.95);
+      padding:18px 20px; margin-bottom:16px;
+    }
+    .q-cat {
+      display:inline-block;
+      background:#ffd166; color:#7a5200;
+      font-size:11px; font-weight:800;
+      padding:3px 12px; border-radius:99px;
+      margin-bottom:10px; text-transform:uppercase; letter-spacing:.8px;
+    }
+    .q-text { font-size:16px; font-weight:700; color:#1a2f28; line-height:1.55; }
+
+    /* ===== OPTIONS ===== */
+    .options-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+    .opt-btn {
+      background:rgba(255,255,255,0.8);
+      border:2px solid rgba(255,255,255,0.95);
+      border-radius:14px; padding:13px 10px;
+      font-family:'Nunito',sans-serif; font-size:14px; font-weight:700;
+      color:#2d4a3e; cursor:pointer;
+      transition:all .2s; text-align:center; line-height:1.35;
+    }
+    .opt-btn:hover:not(:disabled) {
+      background:#ffd166; border-color:#f59e0b; color:#5a3c00;
+      transform:translateY(-2px); box-shadow:0 5px 14px rgba(245,158,11,.3);
+    }
+    .opt-btn:disabled { cursor:default; }
+    .opt-btn.correct { background:#d1fae5!important; border-color:#22c55e!important; color:#14532d!important; animation:popIn .35s ease; }
+    .opt-btn.wrong   { background:#fecaca!important; border-color:#ef4444!important; color:#7f1d1d!important; animation:shake .35s ease; }
+    .opt-btn.reveal  { background:#d1fae5!important; border-color:#22c55e!important; color:#14532d!important; }
+
+    @keyframes popIn { 0%{transform:scale(.94);} 60%{transform:scale(1.06);} 100%{transform:scale(1);} }
+    @keyframes shake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-7px);} 75%{transform:translateX(7px);} }
+
+    /* ===== FEEDBACK ===== */
+    .feedback-box {
+      border-radius:14px; padding:12px 16px;
+      font-size:13px; font-weight:600; line-height:1.55;
+      margin-bottom:14px; display:none;
+      align-items:flex-start; gap:10px;
+      animation:fadeSlide .3s ease;
+    }
+    .feedback-box.show { display:flex; }
+    @keyframes fadeSlide { from{opacity:0;transform:translateY(8px);} to{opacity:1;transform:translateY(0);} }
+    .fb-correct { background:#d1fae5; border:1.5px solid #6ee7b7; color:#064e3b; }
+    .fb-wrong   { background:#fee2e2; border:1.5px solid #fca5a5; color:#7f1d1d; }
+    .fb-icon { font-size:18px; flex-shrink:0; margin-top:1px; }
+
+    /* ===== NEXT / NEXT-MATERI BUTTONS ===== */
+    .btn-row { display:flex; gap:10px; }
+    .next-btn, .next-materi-btn {
+      flex:1; border:none; border-radius:14px; padding:14px;
+      font-family:'Fredoka One',cursive; font-size:17px;
+      color:white; cursor:pointer;
+      transition:transform .2s,box-shadow .2s;
+      display:none;
+    }
+    .next-btn { background:linear-gradient(135deg,#22c55e,#16a34a); box-shadow:0 4px 14px rgba(22,163,74,.3); }
+    .next-btn:hover { transform:translateY(-2px); box-shadow:0 7px 20px rgba(22,163,74,.4); }
+    .next-materi-btn { background:linear-gradient(135deg,#7c3aed,#5b21b6); box-shadow:0 4px 14px rgba(92,33,182,.3); }
+    .next-materi-btn:hover { transform:translateY(-2px); box-shadow:0 7px 20px rgba(92,33,182,.4); }
+    .next-btn.visible, .next-materi-btn.visible { display:block; }
+
+    /* ===== MATERI COMPLETE BANNER ===== */
+    .materi-complete {
+      background:rgba(255,255,255,0.75);
+      border-radius:18px; border:2px solid rgba(255,255,255,0.95);
+      padding:20px; text-align:center; margin-bottom:14px;
+      display:none; animation:fadeSlide .4s ease;
+    }
+    .materi-complete.show { display:block; }
+    .mc-emoji { font-size:44px; display:block; margin-bottom:8px; }
+    .mc-title { font-family:'Fredoka One',cursive; font-size:20px; color:#1a3a2e; margin-bottom:4px; }
+    .mc-score { font-size:28px; font-weight:900; color:#16a34a; }
+    .mc-score span { font-size:14px; color:#4a7a6a; font-weight:600; }
+
+    /* ==================== RESULT SCREEN ==================== */
+    .result-wrap { text-align:center; padding:10px 6px; }
+    @keyframes bounceIn { 0%{transform:scale(.2);opacity:0;} 50%{transform:scale(1.15);opacity:1;} 70%{transform:scale(.95);} 100%{transform:scale(1);} }
+    .result-emoji { font-size:70px; display:block; margin-bottom:10px; animation:bounceIn .7s cubic-bezier(.36,.07,.19,.97); }
+    .result-title { font-family:'Fredoka One',cursive; font-size:28px; color:#1a3a2e; margin-bottom:4px; }
+    .result-stars { font-size:30px; letter-spacing:5px; margin:8px 0; }
+    .result-score-big { font-size:50px; font-weight:900; color:#16a34a; line-height:1; margin:10px 0 4px; }
+    .result-sub { font-size:14px; color:#4a7a6a; font-weight:600; margin-bottom:18px; }
+
+    /* Per-materi breakdown */
+    .breakdown {
+      background:rgba(255,255,255,0.65);
+      border-radius:18px; border:1.5px solid rgba(255,255,255,0.9);
+      padding:14px; margin-bottom:18px;
+    }
+    .breakdown-title {
+      font-family:'Fredoka One',cursive; font-size:15px; color:#2d5244;
+      margin-bottom:10px; text-align:left;
+    }
+    .bd-row {
+      display:flex; align-items:center; gap:8px;
+      padding:7px 0; border-bottom:1px solid rgba(255,255,255,0.6);
+    }
+    .bd-row:last-child { border-bottom:none; }
+    .bd-icon { font-size:18px; flex-shrink:0; }
+    .bd-name { font-size:13px; font-weight:700; color:#1a3a2e; flex:1; }
+    .bd-dots { display:flex; gap:5px; }
+    .bd-dot { width:18px; height:18px; border-radius:50%; font-size:10px; display:flex; align-items:center; justify-content:center; font-weight:800; }
+    .bd-dot.c { background:#d1fae5; color:#14532d; }
+    .bd-dot.w { background:#fecaca; color:#7f1d1d; }
+    .bd-score { font-size:13px; font-weight:800; color:#1a3a2e; min-width:28px; text-align:right; }
+
+    .overall-stats {
+      display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:18px;
+    }
+    .stat-card { background:rgba(255,255,255,0.65); border-radius:14px; padding:12px 8px; text-align:center; }
+    .stat-num { font-size:24px; font-weight:900; color:#1a3a2e; }
+    .stat-num.g { color:#16a34a; }
+    .stat-num.r { color:#dc2626; }
+    .stat-lbl { font-size:11px; font-weight:700; color:#4a7a6a; margin-top:2px; }
+
+    .result-msg { background:rgba(255,255,255,0.7); border-radius:14px; padding:12px 16px; font-size:14px; color:#2d5244; font-weight:600; margin-bottom:20px; line-height:1.5; }
+
+    .restart-btn {
+      background:linear-gradient(135deg,#7c3aed,#5b21b6);
+      border:none; border-radius:16px; padding:15px 42px;
+      font-family:'Fredoka One',cursive; font-size:20px;
+      color:white; cursor:pointer;
+      box-shadow:0 6px 20px rgba(109,40,217,.35);
+      transition:transform .2s,box-shadow .2s;
+    }
+    .restart-btn:hover { transform:translateY(-3px); box-shadow:0 10px 28px rgba(109,40,217,.45); }
+
+    /* ===== RESPONSIVE ===== */
+    @media(max-width:480px){
+      .quiz-container { padding:22px 16px; }
+      .options-grid   { grid-template-columns:1fr; }
+      .materi-grid    { grid-template-columns:repeat(2,1fr); }
+      .start-title    { font-size:24px; }
+    }
+  </style>
+</head>
+<body>
+<div class="quiz-container">
+
+  <!-- ===================== START SCREEN ===================== -->
+  <div class="screen active" id="start-screen">
+    <div class="start-wrap">
+      <span class="owl-big">🦉</span>
+      <h1 class="start-title">English Grammar Quiz</h1>
+
+      <div class="materi-grid" id="materi-preview"></div>
+
+      <button class="start-btn" onclick="startQuiz()">Mulai Quiz 📝</button>
+    </div>
+  </div>
+
+  <!-- ===================== QUIZ SCREEN ===================== -->
+  <div class="screen" id="quiz-screen">
+
+    <div class="quiz-header">
+      <span class="owl-sm">🦉</span>
+      <div class="qh-text">
+        <h2>Grammar Quiz</h2>
+        <p>Pilih jawaban yang benar!</p>
+      </div>
+      <div class="score-badge">⭐ <span id="score-display">0</span> pts</div>
+    </div>
+
+    <!-- Overall progress -->
+    <div class="overall-progress">
+      <div class="op-info">
+        <span>Soal <span id="q-global"></span></span>
+        <span id="q-pct">0%</span>
+      </div>
+      <div class="op-bar"><div class="op-fill" id="op-fill"></div></div>
+    </div>
+
+    <!-- Materi banner -->
+    <div class="materi-banner">
+      <div class="mb-icon" id="mb-icon">📚</div>
+      <div class="mb-info">
+        <div class="mb-name" id="mb-name">Noun</div>
+        <div class="mb-desc" id="mb-desc">Kata Benda</div>
+      </div>
+      <div class="mb-progress" id="mb-progress"></div>
+    </div>
+
+    <!-- Question card -->
+    <div class="question-card" id="question-card-wrap">
+      <span class="q-cat" id="q-cat">Noun</span>
+      <p class="q-text" id="q-text">Loading...</p>
+    </div>
+
+    <!-- Options -->
+    <div class="options-grid" id="options-grid"></div>
+
+    <!-- Feedback -->
+    <div class="feedback-box" id="feedback-box">
+      <div class="fb-icon" id="fb-icon"></div>
+      <div id="fb-text"></div>
+    </div>
+
+    <!-- Materi complete banner (shown after 3rd q in a materi) -->
+    <div class="materi-complete" id="materi-complete">
+      <span class="mc-emoji" id="mc-emoji">🎯</span>
+      <div class="mc-title" id="mc-title">Materi Selesai!</div>
+      <div class="mc-score"><span id="mc-score-num">3</span><span>/3 Benar</span></div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="btn-row">
+      <button class="next-btn" id="next-btn" onclick="nextQuestion()">Soal Berikutnya →</button>
+      <button class="next-materi-btn" id="next-materi-btn" onclick="nextMateri()">Materi Berikutnya ▶</button>
+    </div>
+
+  </div>
+
+  <!-- ===================== RESULT SCREEN ===================== -->
+  <div class="screen" id="result-screen">
+    <div class="result-wrap">
+      <span class="result-emoji" id="result-emoji">🎉</span>
+      <div class="result-title" id="result-title">Excellent!</div>
+      <div class="result-stars" id="result-stars">⭐⭐⭐</div>
+      <div class="result-score-big" id="result-score">0/21</div>
+      <div class="result-sub" id="result-sub">jawaban benar</div>
+
+      <div class="overall-stats">
+        <div class="stat-card"><div class="stat-num g" id="s-correct">0</div><div class="stat-lbl">✅ Benar</div></div>
+        <div class="stat-card"><div class="stat-num r" id="s-wrong">0</div><div class="stat-lbl">❌ Salah</div></div>
+        <div class="stat-card"><div class="stat-num" id="s-pct">0%</div><div class="stat-lbl">🎯 Akurasi</div></div>
+      </div>
+
+      <div class="breakdown">
+        <div class="breakdown-title">📊 Hasil per Materi</div>
+        <div id="breakdown-rows"></div>
+      </div>
+
+      <div class="result-msg" id="result-msg"></div>
+      <button class="restart-btn" onclick="restartQuiz()">🔄 Main Lagi</button>
+    </div>
+  </div>
+
+</div><!-- /quiz-container -->
+
+<script>
+/* =============================================================
+   DATA — 7 MATERI × 3 SOAL = 21 SOAL
+============================================================= */
+const MATERI = [
+  {
+    name: "Noun",
+    icon: "📚",
+    desc: "Kata Benda",
+    questions: [
+      {
+        q: "Manakah yang merupakan NOUN (kata benda)?",
+        opts: ["Run quickly", "Beautiful", "Teacher", "Always"],
+        ans: 2,
+        exp: '"Teacher" adalah noun — menyebut seseorang (orang, tempat, hewan, atau benda). Noun adalah kata benda.'
+      },
+      {
+        q: 'Temukan NOUN dalam kalimat: "The dog runs in the park."',
+        opts: ["runs", "in", "The", "dog"],
+        ans: 3,
+        exp: '"Dog" adalah noun (kata benda) — nama hewan. "Park" juga noun, tetapi tidak ada di pilihan.'
+      },
+      {
+        q: "Mana yang termasuk ABSTRACT NOUN (benda abstrak)?",
+        opts: ["Table", "Freedom", "Cat", "Book"],
+        ans: 1,
+        exp: '"Freedom" (kebebasan) adalah abstract noun — tidak dapat dilihat atau disentuh. Abstract noun menyebut ide atau konsep.'
+      }
+    ]
+  },
+  {
+    name: "Verb",
+    icon: "🏃",
+    desc: "Kata Kerja",
+    questions: [
+      {
+        q: 'Pilih VERB yang tepat: "She ___ to school every day."',
+        opts: ["walks", "walking", "walk to", "walker"],
+        ans: 0,
+        exp: '"Walks" benar — subject "She" (orang ketiga tunggal) dalam Simple Present Tense ditambahkan -s pada verb.'
+      },
+      {
+        q: "Mana yang merupakan VERB (kata kerja)?",
+        opts: ["Beautiful", "Slowly", "Jump", "Happiness"],
+        ans: 2,
+        exp: '"Jump" adalah verb — menyatakan tindakan atau aksi. Verb adalah kata kerja dalam kalimat.'
+      },
+      {
+        q: 'Identifikasi VERB dalam: "They are playing football in the field."',
+        opts: ["They", "football", "field", "playing"],
+        ans: 3,
+        exp: '"Playing" adalah verb (kata kerja) dalam kalimat ini. Bentuk -ing digunakan dalam tense Continuous.'
+      }
+    ]
+  },
+  {
+    name: "Adjective",
+    icon: "🎨",
+    desc: "Kata Sifat",
+    questions: [
+      {
+        q: 'Temukan ADJECTIVE dalam: "The tall boy plays football."',
+        opts: ["boy", "plays", "tall", "football"],
+        ans: 2,
+        exp: '"Tall" adalah adjective — mendeskripsikan noun "boy". Adjective (kata sifat) memodifikasi kata benda.'
+      },
+      {
+        q: "Mana yang termasuk ADJECTIVE?",
+        opts: ["Quickly", "Run", "Beautiful", "School"],
+        ans: 2,
+        exp: '"Beautiful" adalah adjective — kata sifat yang menggambarkan kualitas sesuatu atau seseorang.'
+      },
+      {
+        q: 'Pilih ADJECTIVE yang tepat: "This is a ___ movie."',
+        opts: ["bored", "boredom", "boring", "bore"],
+        ans: 2,
+        exp: '"Boring" benar — adjective untuk menggambarkan sesuatu yang membosankan. Berbeda dengan "bored" yang menggambarkan perasaan seseorang.'
+      }
+    ]
+  },
+  {
+    name: "Adverb",
+    icon: "⚡",
+    desc: "Kata Keterangan",
+    questions: [
+      {
+        q: 'Temukan ADVERB dalam: "She sings beautifully on stage."',
+        opts: ["She", "sings", "beautifully", "stage"],
+        ans: 2,
+        exp: '"Beautifully" adalah adverb — memodifikasi verb "sings" dan menerangkan BAGAIMANA dia bernyanyi. Adverb sering berakhiran -ly.'
+      },
+      {
+        q: "Mana yang merupakan ADVERB?",
+        opts: ["Happy", "Happiness", "Happily", "Happier"],
+        ans: 2,
+        exp: '"Happily" adalah adverb (kata keterangan) — biasanya dibentuk dengan menambahkan -ly pada adjective.'
+      },
+      {
+        q: 'Pilih ADVERB yang tepat: "He speaks English very ___."',
+        opts: ["fluent", "fluently", "fluency", "fluenter"],
+        ans: 1,
+        exp: '"Fluently" benar — adverb yang memodifikasi verb "speaks". Kita butuh adverb (bukan adjective) untuk memodifikasi verb.'
+      }
+    ]
+  },
+  {
+    name: "Tenses",
+    icon: "⏰",
+    desc: "Waktu Kalimat",
+    questions: [
+      {
+        q: "Mana kalimat Simple Past Tense yang benar?",
+        opts: [
+          "She eat rice yesterday.",
+          "She eats rice yesterday.",
+          "She ate rice yesterday.",
+          "She eating rice yesterday."
+        ],
+        ans: 2,
+        exp: '"She ate rice yesterday." benar. "Ate" adalah bentuk past dari "eat". Simple Past digunakan untuk kejadian yang sudah selesai.'
+      },
+      {
+        q: "Mana kalimat Present Perfect Tense yang benar?",
+        opts: [
+          "She goes to Bali.",
+          "She went to Bali.",
+          "She has gone to Bali.",
+          "She will go to Bali."
+        ],
+        ans: 2,
+        exp: '"She has gone to Bali." menggunakan Present Perfect (has/have + past participle). Menunjukkan aksi yang berkaitan dengan masa kini.'
+      },
+      {
+        q: "Mana kalimat Future Tense (akan datang) yang benar?",
+        opts: [
+          "I go to Jakarta tomorrow.",
+          "I went to Jakarta tomorrow.",
+          "I am go to Jakarta tomorrow.",
+          "I will go to Jakarta tomorrow."
+        ],
+        ans: 3,
+        exp: '"I will go to Jakarta tomorrow." benar. Future Tense menggunakan "will + verb dasar" untuk menyatakan rencana atau kejadian di masa depan.'
+      }
+    ]
+  },
+  {
+    name: "Article",
+    icon: "🔤",
+    desc: "Kata Sandang",
+    questions: [
+      {
+        q: 'Pilih ARTICLE yang benar: "I saw ___ elephant at the zoo."',
+        opts: ["a", "an", "the", "–"],
+        ans: 1,
+        exp: '"An" digunakan sebelum kata yang diawali bunyi vokal. "Elephant" diawali huruf "e" (vokal), jadi gunakan "an".'
+      },
+      {
+        q: 'Pilih ARTICLE yang benar: "She is ___ honest girl."',
+        opts: ["a", "an", "the", "–"],
+        ans: 1,
+        exp: '"An" benar karena "honest" dilafalkan dengan bunyi vokal /ɒnɪst/ — huruf "h" diam. Gunakan "an" sebelum bunyi vokal.'
+      },
+      {
+        q: 'Pilih ARTICLE yang benar: "Please close ___ door."',
+        opts: ["a", "an", "the", "–"],
+        ans: 2,
+        exp: '"The" digunakan untuk benda tertentu atau yang sudah diketahui oleh pembicara dan pendengar. "The door" = pintu (yang spesifik itu).'
+      }
+    ]
+  },
+  {
+    name: "Conjunction",
+    icon: "🔗",
+    desc: "Kata Sambung",
+    questions: [
+      {
+        q: 'Pilih CONJUNCTION yang benar: "I like coffee ___ I don\'t drink it at night."',
+        opts: ["and", "but", "or", "so"],
+        ans: 1,
+        exp: '"But" menunjukkan kontras antara dua ide. Orang ini suka kopi, TETAPI punya syarat untuk tidak meminumnya malam hari.'
+      },
+      {
+        q: 'Pilih CONJUNCTION yang benar: "Study hard ___ you will pass the exam."',
+        opts: ["but", "or", "and", "nor"],
+        ans: 2,
+        exp: '"And" menghubungkan dua hal yang sejalan: "Belajar keras DAN kamu akan lulus ujian." Menunjukkan hasil yang positif.'
+      },
+      {
+        q: 'Pilih CONJUNCTION yang benar: "Hurry up ___ you will be late."',
+        opts: ["and", "but", "or", "so"],
+        ans: 2,
+        exp: '"Or" digunakan untuk menunjukkan konsekuensi jika tidak melakukan sesuatu: "Cepatlah ATAU kamu akan terlambat."'
+      }
+    ]
+  }
+];
+
+/* =============================================================
+   STATE
+============================================================= */
+let materiIdx   = 0;   // 0-6
+let qInMateri   = 0;   // 0-2
+let score       = 0;
+let answered    = false;
+let materiScores= [];  // array of {correct,wrong} per materi
+let allAnswers  = [];  // flat array of true/false per question
+
+const TOTAL = 21;
+
+/* =============================================================
+   HELPERS
+============================================================= */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function globalQNum() { return materiIdx * 3 + qInMateri; }
+
+/* =============================================================
+   BUILD START SCREEN MATERI CARDS
+============================================================= */
+function buildStartScreen() {
+  const grid = document.getElementById('materi-preview');
+  grid.innerHTML = '';
+  MATERI.forEach(m => {
+    grid.innerHTML += `
+      <div class="materi-card">
+        <span class="mc-icon">${m.icon}</span>
+        <div class="mc-name">${m.name}</div>
+      </div>`;
+  });
+}
+
+/* =============================================================
+   START / RESTART
+============================================================= */
+function startQuiz() {
+  materiIdx    = 0;
+  qInMateri    = 0;
+  score        = 0;
+  answered     = false;
+  materiScores = MATERI.map(() => ({ correct:0, wrong:0 }));
+  allAnswers   = [];
+  document.getElementById('score-display').textContent = '0';
+  showScreen('quiz-screen');
+  loadQuestion();
+}
+
+function restartQuiz() { startQuiz(); }
+
+/* =============================================================
+   LOAD QUESTION
+============================================================= */
+function loadQuestion() {
+  answered = false;
+  const m  = MATERI[materiIdx];
+  const q  = m.questions[qInMateri];
+  const gn = globalQNum();
+
+  /* overall progress */
+  const pct = Math.round((gn / TOTAL) * 100);
+  document.getElementById('q-global').textContent = gn + 1;
+  document.getElementById('q-pct').textContent    = pct + '%';
+  document.getElementById('op-fill').style.width  = pct + '%';
+
+  /* materi banner */
+  document.getElementById('mb-icon').textContent = m.icon;
+  document.getElementById('mb-name').textContent = m.name;
+  document.getElementById('mb-desc').textContent = m.desc;
+  buildMbDots();
+
+  /* question */
+  document.getElementById('q-cat').textContent  = m.name;
+  document.getElementById('q-text').textContent = q.q;
+
+  /* reset UI */
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback-box';
+  document.getElementById('materi-complete').classList.remove('show');
+  document.getElementById('next-btn').classList.remove('visible');
+  document.getElementById('next-materi-btn').classList.remove('visible');
+
+  /* options */
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className   = 'opt-btn';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => selectAnswer(i));
+    grid.appendChild(btn);
+  });
+}
+
+/* ===== Materi progress dots ===== */
+function buildMbDots() {
+  const ms  = materiScores[materiIdx];
+  const done = ms.correct + ms.wrong;
+  const wrap = document.getElementById('mb-progress');
+  wrap.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const d = document.createElement('div');
+    d.className = 'mb-dot';
+    if (i < done) d.classList.add('done');
+    else if (i === qInMateri) d.classList.add('active');
+    wrap.appendChild(d);
+  }
+}
+
+/* =============================================================
+   SELECT ANSWER
+============================================================= */
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+  
+
+  const m    = MATERI[materiIdx];
+  const q    = m.questions[qInMateri];
+  const btns = document.querySelectorAll('.opt-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const fb     = document.getElementById('feedback-box');
+  const fbIcon = document.getElementById('fb-icon');
+  const fbText = document.getElementById('fb-text');
+
+  const isCorrect = (idx === q.ans);
+  allAnswers.push(isCorrect);
+
+  if (isCorrect) {
+    score++;
+    materiScores[materiIdx].correct++;
+    document.getElementById('score-display').textContent = score;
+    btns[idx].classList.add('correct');
+    fb.className = 'feedback-box fb-correct show';
+    fbIcon.textContent = '✅';
+    fbText.innerHTML   = '<strong>Benar!</strong> ' + q.exp;
+  } else {
+    materiScores[materiIdx].wrong++;
+    btns[idx].classList.add('wrong');
+    btns[q.ans].classList.add('reveal');
+    fb.className = 'feedback-box fb-wrong show';
+    fbIcon.textContent = '❌';
+    fbText.innerHTML   = '<strong>Salah!</strong> Jawaban benar: <strong>"' + q.opts[q.ans] + '"</strong>. ' + q.exp;
+  }
+
+  /* is this the last question in the materi? */
+  const isLastInMateri = (qInMateri === 2);
+  const isLastAll      = (materiIdx === 6 && isLastInMateri);
+
+  if (isLastInMateri) {
+    /* show materi complete banner */
+    const mc = materiScores[materiIdx];
+    const mcEl = document.getElementById('materi-complete');
+    document.getElementById('mc-score-num').textContent = mc.correct;
+
+    let mcEmoji, mcTitle;
+    if (mc.correct === 3) { mcEmoji='🏆'; mcTitle='Sempurna! Materi ' + MATERI[materiIdx].name + ' tuntas!'; }
+    else if (mc.correct === 2) { mcEmoji='🎉'; mcTitle='Bagus! 2 dari 3 benar di ' + MATERI[materiIdx].name; }
+    else if (mc.correct === 1) { mcEmoji='😊'; mcTitle='Terus semangat! 1 dari 3 benar'; }
+    else { mcEmoji='📚'; mcTitle='Pelajari lagi materi ' + MATERI[materiIdx].name + ' ya!'; }
+
+    document.getElementById('mc-emoji').textContent = mcEmoji;
+    document.getElementById('mc-title').textContent = mcTitle;
+    mcEl.classList.add('show');
+
+    if (isLastAll) {
+      document.getElementById('next-materi-btn').textContent  = 'Lihat Hasil 🎯';
+      document.getElementById('next-materi-btn').classList.add('visible');
+    } else {
+      document.getElementById('next-materi-btn').textContent  = 'Materi Berikutnya: ' + MATERI[materiIdx+1].name + ' ▶';
+      document.getElementById('next-materi-btn').classList.add('visible');
+    }
+  } else {
+    document.getElementById('next-btn').classList.add('visible');
+  }
+}
+
+/* =============================================================
+   NEXT QUESTION (within same materi)
+============================================================= */
+function nextQuestion() {
+  qInMateri++;
+  loadQuestion();
+}
+
+/* =============================================================
+   NEXT MATERI (or show result)
+============================================================= */
+function nextMateri() {
+  if (materiIdx === 6) {
+    showResult();
+  } else {
+    materiIdx++;
+    qInMateri = 0;
+    loadQuestion();
+  }
+}
+
+/* =============================================================
+   SHOW RESULT
+============================================================= */
+function showResult() {
+  showScreen('result-screen');
+
+  const wrong = TOTAL - score;
+  const pct   = Math.round((score / TOTAL) * 100);
+
+  document.getElementById('s-correct').textContent  = score;
+  document.getElementById('s-wrong').textContent    = wrong;
+  document.getElementById('s-pct').textContent      = pct + '%';
+  document.getElementById('result-score').textContent = score + '/' + TOTAL;
+  document.getElementById('result-sub').textContent = 'dari ' + TOTAL + ' soal dijawab dengan benar';
+
+  /* Stars & message */
+  let emoji, title, stars, msg;
+  if (pct === 100) {
+    emoji='🏆'; title='Perfect Score!'; stars='⭐⭐⭐⭐⭐';
+    msg='Luar biasa! Kamu menjawab semua ' + TOTAL + ' soal dengan benar. Kamu adalah Grammar Master sejati! 🎓';
+  } else if (pct >= 80) {
+    emoji='🎉'; title='Excellent!'; stars='⭐⭐⭐⭐';
+    msg='Kerja bagus! Kamu memiliki pemahaman yang kuat tentang tata bahasa Inggris. Terus pertahankan!';
+  } else if (pct >= 60) {
+    emoji='😊'; title='Good Job!'; stars='⭐⭐⭐';
+    msg='Cukup bagus! Terus berlatih untuk meningkatkan kemampuan grammar kamu ya!';
+  } else if (pct >= 40) {
+    emoji='😅'; title='Keep Trying!'; stars='⭐⭐';
+    msg='Semangat! Pelajari kembali materi yang salah dan coba lagi. Kamu pasti bisa!';
+  } else {
+    emoji='📚'; title='Keep Learning!'; stars='⭐';
+    msg='Jangan menyerah! Pelajari materi grammar dengan lebih teliti dan coba lagi. Practice makes perfect!';
+  }
+
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-stars').textContent = stars;
+  document.getElementById('result-msg').textContent   = msg;
+
+  /* Breakdown per materi */
+  const rows = document.getElementById('breakdown-rows');
+  rows.innerHTML = '';
+  MATERI.forEach((m, i) => {
+    const ms = materiScores[i];
+    let dots = '';
+    m.questions.forEach((_, qi) => {
+      const globalIdx = i * 3 + qi;
+      const ans = allAnswers[globalIdx];
+      dots += `<div class="bd-dot ${ans ? 'c' : 'w'}">${ans ? '✓' : '✗'}</div>`;
+    });
+    rows.innerHTML += `
+      <div class="bd-row">
+        <div class="bd-icon">${m.icon}</div>
+        <div class="bd-name">${m.name}</div>
+        <div class="bd-dots">${dots}</div>
+        <div class="bd-score">${ms.correct}/3</div>
+      </div>`;
+  });
+}
+
+/* =============================================================
+   INIT
+============================================================= */
+buildStartScreen();
+</script>
+</body>
+</html>
